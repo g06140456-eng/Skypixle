@@ -37,11 +37,11 @@ if(h.x<0||h.y<0||h.x>=n||h.y>=n||sn.some(p=>p.x==h.x&&p.y==h.y)){clearInterval(t
 sn.unshift(h);
 if(h.x==f.x&&h.y==f.y){sc++;S.textContent=sc;f=nf()}else sn.pop();
 draw()}
-function draw(){
+function start(){sn=[{x:7,y:7}];d={x:1,y:0};sc=0;f=nf();S.textContent=0;M.textContent='Press an arrow to start';clearInterval(t);t=null;draw()}
 x.fillStyle='#1e293b';x.fillRect(0,0,300,300);
 x.fillStyle='#f87171';x.fillRect(f.x*z,f.y*z,z-2,z-2);
 x.fillStyle='#4ade80';sn.forEach(p=>x.fillRect(p.x*z,p.y*z,z-2,z-2))}
-function go(a,b){if(a!=-d.x||b!=-d.y)d={x:a,y:b}}
+function go(a,b){if(!t){M.textContent='';d={x:a,y:b};t=setInterval(step,150);return}if(a!=-d.x||b!=-d.y)d={x:a,y:b}}
 document.addEventListener('keydown',e=>{
 const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
 if(k){e.preventDefault();go(k[0],k[1])}});
