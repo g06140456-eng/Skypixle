@@ -28,20 +28,28 @@ button{width:64px;height:64px;font-size:24px;margin:4px;border:0;border-radius:1
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d'),S=document.getElementById('s'),M=document.getElementById('m');
 const n=15,z=20;
-let sn,d,f,sc,t;
+let sn,d,f,sc,t=null;
 function nf(){return{x:Math.floor(Math.random()*n),y:Math.floor(Math.random()*n)}}
-function start(){sn=[{x:7,y:7}];d={x:1,y:0};sc=0;f=nf();S.textContent=0;M.textContent='';clearInterval(t);t=setInterval(step,130);draw()}
+function start(){
+sn=[{x:7,y:7}];d={x:1,y:0};sc=0;f=nf();
+S.textContent=0;M.textContent='Press an arrow to start';
+clearInterval(t);t=null;draw()}
 function step(){
 const h={x:sn[0].x+d.x,y:sn[0].y+d.y};
-if(h.x<0||h.y<0||h.x>=n||h.y>=n||sn.some(p=>p.x==h.x&&p.y==h.y)){clearInterval(t);M.textContent='Game over!';return}
+if(h.x<0||h.y<0||h.x>=n||h.y>=n||sn.some(p=>p.x==h.x&&p.y==h.y)){
+clearInterval(t);t=null;M.textContent='Game over! Press an arrow to play again';return}
 sn.unshift(h);
 if(h.x==f.x&&h.y==f.y){sc++;S.textContent=sc;f=nf()}else sn.pop();
 draw()}
-function start(){sn=[{x:7,y:7}];d={x:1,y:0};sc=0;f=nf();S.textContent=0;M.textContent='Press an arrow to start';clearInterval(t);t=null;draw()}
+function draw(){
 x.fillStyle='#1e293b';x.fillRect(0,0,300,300);
 x.fillStyle='#f87171';x.fillRect(f.x*z,f.y*z,z-2,z-2);
 x.fillStyle='#4ade80';sn.forEach(p=>x.fillRect(p.x*z,p.y*z,z-2,z-2))}
-function go(a,b){if(!t){M.textContent='';d={x:a,y:b};t=setInterval(step,150);return}if(a!=-d.x||b!=-d.y)d={x:a,y:b}}
+function go(a,b){
+if(!t){
+if(M.textContent.indexOf('Game over')==0)start();
+M.textContent='';d={x:a,y:b};t=setInterval(step,150);return}
+if(a!=-d.x||b!=-d.y)d={x:a,y:b}}
 document.addEventListener('keydown',e=>{
 const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
 if(k){e.preventDefault();go(k[0],k[1])}});
