@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play Snake Game Online Free – Skypixle</title>
+<meta name="description" content="Play the classic Snake game online for free. Eat, grow and beat your high score. No download needed, works on mobile and PC.">
+<style>
+body{margin:0;padding:12px;background:#0f172a;color:#fff;font-family:Arial,sans-serif;text-align:center}
+a{color:#4fa3f7}
+canvas{background:#1e293b;border-radius:8px;touch-action:none;max-width:95vw}
+button{width:64px;height:64px;font-size:24px;margin:4px;border:0;border-radius:12px;background:#4fa3f7;color:#fff}
+#r{width:auto;height:44px;font-size:16px;padding:0 20px}
+</style>
+</head>
+<body>
+<h1>Snake Game</h1>
+<p>Score: <span id="s">0</span> <span id="m"></span></p>
+<canvas id="c" width="300" height="300"></canvas>
+<div>
+<div><button onclick="go(0,-1)">↑</button></div>
+<div><button onclick="go(-1,0)">←</button><button onclick="go(1,0)">→</button></div>
+<div><button onclick="go(0,1)">↓</button></div>
+<button id="r" onclick="start()">Restart</button>
+</div>
+<p>How to play: guide the snake to the red food. Use the arrow buttons, swipe on the board, or use the keyboard arrows. Do not hit the walls or yourself.</p>
+<p><a href="index.html">More free games on Skypixle</a></p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),S=document.getElementById('s'),M=document.getElementById('m');
+const n=15,z=20;
+let sn,d,f,sc,t;
+function nf(){return{x:Math.floor(Math.random()*n),y:Math.floor(Math.random()*n)}}
+function start(){sn=[{x:7,y:7}];d={x:1,y:0};sc=0;f=nf();S.textContent=0;M.textContent='';clearInterval(t);t=setInterval(step,130);draw()}
+function step(){
+const h={x:sn[0].x+d.x,y:sn[0].y+d.y};
+if(h.x<0||h.y<0||h.x>=n||h.y>=n||sn.some(p=>p.x==h.x&&p.y==h.y)){clearInterval(t);M.textContent='Game over!';return}
+sn.unshift(h);
+if(h.x==f.x&&h.y==f.y){sc++;S.textContent=sc;f=nf()}else sn.pop();
+draw()}
+function draw(){
+x.fillStyle='#1e293b';x.fillRect(0,0,300,300);
+x.fillStyle='#f87171';x.fillRect(f.x*z,f.y*z,z-2,z-2);
+x.fillStyle='#4ade80';sn.forEach(p=>x.fillRect(p.x*z,p.y*z,z-2,z-2))}
+function go(a,b){if(a!=-d.x||b!=-d.y)d={x:a,y:b}}
+document.addEventListener('keydown',e=>{
+const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+if(k){e.preventDefault();go(k[0],k[1])}});
+let sx,sy;
+c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY});
+c.addEventListener('touchend',e=>{
+const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+if(Math.abs(dx)>Math.abs(dy))go(dx>0?1:-1,0);else go(0,dy>0?1:-1)});
+start();
+</script>
+</body>
+</html>
