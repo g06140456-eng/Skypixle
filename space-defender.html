@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Space Defender Game Online Free – Skypixle</title>
+<meta name="description" content="Defend your ship from waves of invaders in Space Defender. Free online space shooter, no download, play on phone or PC.">
+<style>
+body{margin:0;padding:12px;background:#0f172a;color:#fff;font-family:Arial,sans-serif;text-align:center}
+a{color:#4fa3f7}
+canvas{background:#020617;border-radius:8px;touch-action:none;max-width:95vw}
+button{border:0;border-radius:12px;background:#4fa3f7;color:#fff;font-size:22px;padding:14px 26px;margin:6px;touch-action:none}
+</style>
+</head>
+<body>
+<h1>Space Defender</h1>
+<p>Score: <span id="s">0</span> <span id="m">Press Start</span></p>
+<canvas id="c" width="300" height="400"></canvas>
+<div>
+<button onpointerdown="dir=-1" onpointerup="dir=0" onpointerleave="dir=0">◀</button>
+<button onpointerdown="dir=1" onpointerup="dir=0" onpointerleave="dir=0">▶</button>
+</div>
+<button onclick="start()">Start / Restart</button>
+<p>How to play: your ship fires on its own. Move left and right with the buttons, by dragging on the screen, or with the keyboard arrows. Shoot the red invaders before they reach you.</p>
+<p><a href="index.html">More free games on Skypixle</a></p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),S=document.getElementById('s'),M=document.getElementById('m');
+let px=150,bu=[],en=[],sc=0,run=false,fr=0,dir=0,raf;
+function start(){
+cancelAnimationFrame(raf);
+px=150;bu=[];en=[];sc=0;fr=0;run=true;dir=0;
+S.textContent=0;M.textContent='';loop()}
+function loop(){
+fr++;
+if(fr%20==0)bu.push({x:px,y:365});
+if(fr%40==0)en.push({x:20+Math.random()*260,y:0});
+px+=dir*4;
+if(px<15)px=15;
+if(px>285)px=285;
+bu.forEach(b=>b.y-=6);
+en.forEach(e=>e.y+=1.5+sc/40);
+bu.forEach(b=>en.forEach(e=>{
+if(!e.d&&!b.u&&Math.abs(b.x-e.x)<14&&Math.abs(b.y-e.y)<14){e.d=1;b.u=1;sc++;S.textContent=sc}}));
+bu=bu.filter(b=>b.y>0&&!b.u);
+en=en.filter(e=>!e.d);
+if(en.some(e=>e.y>390||(e.y>350&&Math.abs(e.x-px)<22))){run=false;M.textContent='Game over!'}
+draw();
+if(run)raf=requestAnimationFrame(loop)}
+function draw(){
+x.fillStyle='#020617';x.fillRect(0,0,300,400);
+x.fillStyle='#fde047';bu.forEach(b=>x.fillRect(b.x-2,b.y,4,10));
+x.fillStyle='#f87171';en.forEach(e=>x.fillRect(e.x-12,e.y-12,24,24));
+x.fillStyle='#4ade80';x.beginPath();x.moveTo(px,370);x.lineTo(px-14,396);x.lineTo(px+14,396);x.closePath();x.fill()}
+document.addEventListener('keydown',e=>{
+if(e.key=='ArrowLeft'){dir=-1;e.preventDefault()}
+if(e.key=='ArrowRight'){dir=1;e.preventDefault()}});
+document.addEventListener('keyup',e=>{if(e.key=='ArrowLeft'||e.key=='ArrowRight')dir=0});
+c.addEventListener('touchmove',e=>{
+e.preventDefault();
+const r=c.getBoundingClientRect();
+px=(e.touches[0].clientX-r.left)*300/r.width},{passive:false});
+draw();
+</script>
+</body>
+</html>
