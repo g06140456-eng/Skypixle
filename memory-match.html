@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory Match Game Online Free – Skypixle</title>
+<meta name="description" content="Test your memory with this free online matching game. Flip the cards, find all the pairs and improve your focus. Play now.">
+<style>
+body{margin:0;padding:12px;background:#0f172a;color:#fff;font-family:Arial,sans-serif;text-align:center}
+a{color:#4fa3f7}
+button{border:0;border-radius:12px;background:#4fa3f7;color:#fff;font-size:18px;padding:12px 20px;margin:8px}
+#g{display:grid;grid-template-columns:repeat(4,70px);gap:8px;justify-content:center;margin:16px 0}
+#g button{width:70px;height:70px;font-size:32px;margin:0;padding:0}
+#g button:disabled{background:#16a34a;color:#fff}
+</style>
+</head>
+<body>
+<h1>Memory Match</h1>
+<p>Moves: <span id="mv">0</span></p>
+<p id="m"></p>
+<div id="g"></div>
+<button onclick="start()">New game</button>
+<p>How to play: tap two cards to flip them. If the pictures match, they stay open. If not, they flip back, so remember where they are. Find all 8 pairs in as few moves as you can.</p>
+<p><a href="index.html">More free games on Skypixle</a></p>
+<script>
+const G=document.getElementById('g'),M=document.getElementById('m'),MV=document.getElementById('mv');
+const E=['🍎','🚀','🐱','⚽','🌟','🎈','🐟','🍕'];
+let cards,first,lock,moves,found;
+function start(){
+cards=[...E,...E].sort(()=>Math.random()-.5);
+first=null;lock=false;moves=0;found=0;
+MV.textContent=0;M.textContent='';G.innerHTML='';
+cards.forEach((v,i)=>{
+const b=document.createElement('button');
+b.textContent='?';
+b.onclick=()=>flip(b,i);
+G.appendChild(b)})}
+function flip(b,i){
+if(lock||b.disabled||(first&&first.i==i))return;
+b.textContent=cards[i];
+if(!first){first={b:b,i:i};return}
+moves++;MV.textContent=moves;
+if(cards[first.i]==cards[i]){
+b.disabled=true;first.b.disabled=true;found++;first=null;
+if(found==8)M.textContent='You won in '+moves+' moves!'
+}else{
+lock=true;const a=first.b;first=null;
+setTimeout(()=>{a.textContent='?';b.textContent='?';lock=false},700)}}
+start();
+</script>
+</body>
+</html>
