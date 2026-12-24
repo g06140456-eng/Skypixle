@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play Chess Online Free – Skypixle</title>
+<meta name="description" content="Play chess online for free right in your browser. No download, no sign up. Challenge a friend or practise your moves.">
+<style>
+body{margin:0;padding:12px;background:#0f172a;color:#fff;font-family:Arial,sans-serif;text-align:center}
+a{color:#4fa3f7}
+button{border:0;border-radius:12px;background:#4fa3f7;color:#fff;font-size:18px;padding:12px 20px;margin:8px}
+#b{--s:min(11vw,44px);display:grid;grid-template-columns:repeat(8,var(--s));width:fit-content;margin:12px auto;border:3px solid #334155}
+#b div{width:var(--s);height:var(--s);display:flex;align-items:center;justify-content:center;font-size:calc(var(--s)*.8);line-height:1;cursor:pointer;box-sizing:border-box}
+</style>
+</head>
+<body>
+<h1>Chess</h1>
+<p id="m">White to move</p>
+<div id="b"></div>
+<button onclick="start()">New game</button>
+<p>How to play: two players share one screen. White starts. Tap a piece to see its moves, then tap a highlighted square. Pawns become queens at the far end. The game ends when a king is captured.</p>
+<p><a href="index.html">More free games on Skypixle</a></p>
+<script>
+const B=document.getElementById('b'),M=document.getElementById('m');
+const G={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+let bd,turn,sel,moves,over;
+function isW(c){return c!='.'&&c==c.toUpperCase()}
+function start(){
+bd=['rnbqkbnr','pppppppp','........','........','........','........','PPPPPPPP','RNBQKBNR'].map(r=>r.split(''));
+turn='w';sel=null;moves=[];over=false;M.textContent='White to move';render()}
+function gen(r,c){
+const p=bd[r][c],w=isW(p),t=p.toLowerCase(),out=[];
+const ok=(a,b)=>a>=0&&a<8&&b>=0&&b<8;
+const empty=(a,b)=>bd[a][b]=='.';
+const enemy=(a,b)=>bd[a][b]!='.'&&isW(bd[a][b])!=w;
+if(t=='p'){
+const dir=w?-1:1,st=w?6:1;
+if(ok(r+dir,c)&&empty(r+dir,c)){out.push([r+dir,c]);if(r==st&&empty(r+2*dir,c))out.push([r+2*dir,c])}
+for(const dc of [-1,1])if(ok(r+dir,c+dc)&&enemy(r+dir,c+dc))out.push([r+dir,c+dc])
+}else if(t=='n'||t=='k'){
+const D=t=='n'?[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+D.forEach(([a,b])=>{const x=r+a,y=c+b;if(ok(x,y)&&(empty(x,y)||enemy(x,y)))out.push([x,y])})
+}else{
+const D=[];
+if(t!='b')D.push([1,0],[-1,0],[0,1],[0,-1]);
+if(t!='r')D.push([1,1],[1,-1],[-1,1],[-1,-1]);
+D.forEach(([a,b])=>{let x=r+a,y=c+b;while(ok(x,y)){if(empty(x,y))out.push([x,y]);else{if(enemy(x,y))out.push([x,y]);break}x+=a;y+=b}})
+}
+return out}
+function tap(r,c){
+if(over)return;
+if(sel&&moves.some(m=>m[0]==r&&m[1]==c)){
+const p=bd[sel[0]][sel[1]],cap=bd[r][c];
+bd[sel[0]][sel[1]]='.';
+bd[r][c]=(p=='P'&&r==0)?'Q':(p=='p'&&r==7)?'q':p;
+if(cap.toLowerCase()=='k'){over=true;M.textContent=(turn=='w'?'White':'Black')+' wins!'}
+else{turn=turn=='w'?'b':'w';M.textContent=(turn=='w'?'White':'Black')+' to move'}
+sel=null;moves=[]
+}else if(bd[r][c]!='.'&&isW(bd[r][c])==(turn=='w')){sel=[r,c];moves=gen(r,c)}
+else{sel=null;moves=[]}
+render()}
+function render(){
+B.innerHTML='';
+for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+const d=document.createElement('div'),p=bd[r][c];
+let bg=(r+c)%2?'#b58863':'#f0d9b5';
+if(sel&&sel[0]==r&&sel[1]==c)bg='#facc15';
+else if(moves.some(m=>m[0]==r&&m[1]==c))bg='#86efac';
+d.style.background=bg;
+if(p!='.'){d.textContent=G[p.toLowerCase()]+'\uFE0E';d.style.color=isW(p)?'#fff':'#111';d.style.textShadow=isW(p)?'0 0 3px #000,0 0 3px #000':'none'}
+d.onclick=()=>tap(r,c);
+B.appendChild(d)}}
+start();
+</script>
+</body>
+</html>
