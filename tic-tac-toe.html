@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tic Tac Toe Online Free – Play Now | Skypixle</title>
+<meta name="description" content="Play Tic Tac Toe online for free. Two players or solo, quick rounds, no download needed. Works on any device.">
+<style>
+body{margin:0;padding:12px;background:#0f172a;color:#fff;font-family:Arial,sans-serif;text-align:center}
+a{color:#4fa3f7}
+button{border:0;border-radius:12px;background:#4fa3f7;color:#fff;font-size:18px;padding:12px 20px;margin:8px}
+#b{display:grid;grid-template-columns:repeat(3,90px);gap:6px;justify-content:center;margin:16px 0}
+#b button{width:90px;height:90px;font-size:40px;margin:0;padding:0;background:#1e293b}
+</style>
+</head>
+<body>
+<h1>Tic Tac Toe</h1>
+<p id="m">X turn</p>
+<div id="b"></div>
+<button onclick="start()">New game</button>
+<button id="mb" onclick="mode()">Mode: vs Computer</button>
+<p>How to play: tap a square to place your mark. Get three in a row, across, down or diagonally, to win. You are X and the computer plays O. Tap the mode button to play with a friend instead.</p>
+<p><a href="index.html">More free games on Skypixle</a></p>
+<script>
+const B=document.getElementById('b'),M=document.getElementById('m'),MB=document.getElementById('mb');
+const W=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let bd,turn,over,cpu=true;
+function win(p){return W.some(l=>l.every(i=>bd[i]==p))}
+function render(){
+B.innerHTML='';
+bd.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>play(i);B.appendChild(b)})}
+function start(){bd=Array(9).fill('');turn='X';over=false;M.textContent='X turn';render()}
+function mode(){cpu=!cpu;MB.textContent=cpu?'Mode: vs Computer':'Mode: 2 Players';start()}
+function move(i){
+bd[i]=turn;
+if(win(turn)){M.textContent=turn+' wins!';over=true}
+else if(bd.every(v=>v)){M.textContent='Draw!';over=true}
+else{turn=turn=='X'?'O':'X';M.textContent=turn+' turn'}
+render()}
+function play(i){
+if(over||bd[i]||(cpu&&turn=='O'))return;
+move(i);
+if(!over&&cpu&&turn=='O')setTimeout(ai,300)}
+function ai(){
+const e=[...Array(9).keys()].filter(i=>!bd[i]);
+let m=null;
+for(const p of ['O','X']){
+for(const i of e){bd[i]=p;const w=win(p);bd[i]='';if(w){m=i;break}}
+if(m!==null)break}
+if(m===null)m=bd[4]?e[Math.floor(Math.random()*e.length)]:4;
+move(m)}
+start();
+</script>
+</body>
+</html>
