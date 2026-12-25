@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play Air Hockey Online Free – Vs Computer or Friend | Skypixle</title>
+<meta name="description" content="Play air hockey online for free, against the computer or with a friend on the same phone. Drag your paddle, hit the puck and score five goals first. No download needed.">
+<style>
+body{margin:0;padding:14px;background:#12112b;color:#f1f0ff;font-family:Arial,sans-serif;text-align:center}
+body{--ch:330px}
+body.fr{padding-top:46px;--ch:236px}
+body.fr.pm{--ch:190px}
+body.fr h1,body.fr p{display:none}
+a{color:#ffc933}
+h1{margin:6px 0 10px;font-size:34px}
+.top{display:flex;gap:10px;justify-content:center;margin-bottom:10px}
+.box{border:3px solid #f1f0ff;border-radius:10px;background:#1d1b45;padding:4px 14px;min-width:100px}
+.box small{display:block;font-size:12px;opacity:.8}
+.box b{font-size:22px}
+.modes{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.modes button{border:3px solid #f1f0ff;border-radius:999px;background:#1d1b45;color:#f1f0ff;font-weight:800;font-size:15px;padding:6px 16px;cursor:pointer}
+.modes button.on{background:#b6f23c;color:#16143a}
+#cv{display:block;width:min(94vw,calc((100vh - var(--ch)) * .6538));width:min(94vw,calc((100dvh - var(--ch)) * .6538));min-width:220px;max-width:340px;aspect-ratio:340/520;margin:0 auto;border:3px solid #f1f0ff;border-radius:14px;touch-action:none;user-select:none;cursor:pointer}
+#hint{min-height:24px;margin:10px 0;color:#ffc933;font-weight:700}
+p{max-width:420px;margin:8px auto}
+</style>
+</head>
+<body>
+<h1>Air Hockey</h1>
+<div class="top"><div class="box"><small id="l1">You (red)</small><b id="sp">0</b></div><div class="box"><small id="l2">Computer (blue)</small><b id="sa">0</b></div></div>
+<div class="modes"><button id="m1" class="on">Vs computer</button><button id="m2">Vs friend</button></div>
+<canvas id="cv" width="340" height="520"></canvas>
+<div id="hint">Tap the board to start. Drag in your half.</div>
+<p>How to play: drag your finger on the bottom half of the table to move the red paddle. Hit the black puck into the goal at the top. Do not let the puck into your own goal. In Vs friend mode two players share one screen: Player 1 plays the bottom half and Player 2 plays the top half. The first player to score 5 goals wins.</p>
+<p><a href="index.html">More free games on Skypixle</a></p>
+<script>
+if(window.top!==window.self)document.body.classList.add('fr');
+var cv=document.getElementById('cv'),x=cv.getContext('2d'),sp=document.getElementById('sp'),sa=document.getElementById('sa'),hint=document.getElementById('hint'),l1=document.getElementById('l1'),l2=document.getElementById('l2'),m1=document.getElementById('m1'),m2=document.getElementById('m2');
+var W=340,H=520,GW=116,MR=24,PR=14,WIN=5;
+var qm=new URLSearchParams(location.search).get('mode');var mode=qm==='friend'?'friend':'cpu',me,ai,puck,score,state='ready',last=0,pause=0,msg='',tg={me:{x:W/2,y:410},top:{x:W/2,y:110}},ptr={},keys={};
+if(qm){document.querySelector('.modes').style.display='none';document.body.classList.add('pm')}
+function names(){return mode==='cpu'?['You','Computer']:['Player 1','Player 2']}
+function labels(){var n=names();l1.textContent=n[0]+' (red)';l2.textContent=n[1]+' (blue)';m1.className=mode==='cpu'?'on':'';m2.className=mode==='friend'?'on':''}
+function reset(){
+me={x:W/2,y:410,vx:0,vy:0};ai={x:W/2,y:110,vx:0,vy:0};
+tg.me={x:W/2,y:410};tg.top={x:W/2,y:110};
+score={p:0,a:0};sp.textContent=0;sa.textContent=0;
+puckReset(1);state='ready';msg='';labels();
+hint.textContent=mode==='cpu'?'Tap the board to start. Drag in your half.':'Two players: each drags in their own half. Tap to start.'}
+function puckReset(dir){puck={x:W/2,y:H/2+dir*40,vx:0,vy:0}}
+function start(){
+if(state==='ready'){state='play';last=performance.now();hint.textContent='';requestAnimationFrame(loop)}
+else if(state==='over'){reset();draw()}}
+function hit(m){
+var dx=puck.x-m.x,dy=puck.y-m.y,d=Math.hypot(dx,dy),mn=MR+PR;
+if(d<mn&&d>0){
+var nx=dx/d,ny=dy/d;
+puck.x=m.x+nx*mn;puck.y=m.y+ny*mn;
+var rv=(puck.vx-m.vx)*nx+(puck.vy-m.vy)*ny;
+if(rv<0){puck.vx-=1.9*rv*nx;puck.vy-=1.9*rv*ny}
+var s=Math.hypot(puck.vx,puck.vy);
+if(s>820){puck.vx*=820/s;puck.vy*=820/s}}}
+function goal(who){
+var n=names();
+if(who==='p')score.p++;else score.a++;
+sp.textContent=score.p;sa.textContent=score.a;
+if(score.p>=WIN||score.a>=WIN){state='over';msg=(score.p>=WIN?n[0]:n[1])+(mode==='cpu'&&score.p>=WIN?' win!':' wins!');if(mode==='cpu'&&score.p>=WIN)msg='You win!';hint.textContent='Tap to play again.';return}
+msg=who==='p'?(mode==='cpu'?'Goal!':n[0]+' scores'):n[1]+' scores';pause=1;puckReset(who==='p'?1:-1)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function mv(m,t,ymin,ymax,dt){
+var nx=clamp(t.x,MR,W-MR),ny=clamp(t.y,ymin,ymax);
+m.vx=clamp((nx-m.x)/dt,-900,900);m.vy=clamp((ny-m.y)/dt,-900,900);m.x=nx;m.y=ny}
+function loop(now){
+if(state!=='play'){draw();return}
+var dt=Math.min(.033,(now-last)/1000);last=now;
+if(pause>0){pause-=dt;if(pause<=0)msg='';draw();requestAnimationFrame(loop);return}
+if(keys.ArrowLeft)tg.me.x-=380*dt;if(keys.ArrowRight)tg.me.x+=380*dt;
+if(keys.ArrowUp)tg.me.y-=380*dt;if(keys.ArrowDown)tg.me.y+=380*dt;
+mv(me,tg.me,H/2+MR,H-MR,dt);
+if(mode==='friend'){mv(ai,tg.top,MR,H/2-MR,dt)}
+else{
+var lvl=1+Math.min(3,Math.floor((score.p+score.a)/2)),asp=230+lvl*40,tx2,ty2;
+if(puck.y<H/2+10&&Math.abs(puck.vy)<260){tx2=puck.x;ty2=puck.y-18}
+else{tx2=W/2+(puck.x-W/2)*.55;ty2=85}
+var ddx=tx2-ai.x,ddy=ty2-ai.y,dd=Math.hypot(ddx,ddy),mvv=Math.min(dd,asp*dt),ox=ai.x,oy=ai.y;
+if(dd>1){ai.x+=ddx/dd*mvv;ai.y+=ddy/dd*mvv}
+ai.x=clamp(ai.x,MR,W-MR);ai.y=clamp(ai.y,MR,H/2-MR);
+ai.vx=(ai.x-ox)/dt;ai.vy=(ai.y-oy)/dt}
+for(var s=0;s<3;s++){
+var d3=dt/3;
+puck.x+=puck.vx*d3;puck.y+=puck.vy*d3;
+if(puck.x<PR){puck.x=PR;puck.vx=Math.abs(puck.vx)*.95}
+if(puck.x>W-PR){puck.x=W-PR;puck.vx=-Math.abs(puck.vx)*.95}
+var inG=Math.abs(puck.x-W/2)<GW/2-PR*.4;
+if(puck.y<PR&&!inG){puck.y=PR;puck.vy=Math.abs(puck.vy)*.95}
+if(puck.y>H-PR&&!inG){puck.y=H-PR;puck.vy=-Math.abs(puck.vy)*.95}
+hit(me);hit(ai)}
+var f=Math.pow(.55,dt);puck.vx*=f;puck.vy*=f;
+if(puck.y<-PR)goal('p');
+else if(puck.y>H+PR)goal('a');
+draw();requestAnimationFrame(loop)}
+function draw(){
+x.fillStyle='#EAF2FA';x.fillRect(0,0,W,H);
+x.strokeStyle='#185FA5';x.lineWidth=3;
+x.beginPath();x.moveTo(0,H/2);x.lineTo(W,H/2);x.stroke();
+x.beginPath();x.arc(W/2,H/2,48,0,7);x.stroke();
+x.fillStyle='#185FA5';x.beginPath();x.arc(W/2,H/2,5,0,7);x.fill();
+x.strokeStyle='#E24B4A';x.beginPath();x.arc(W/2,H,80,Math.PI,0);x.stroke();
+x.strokeStyle='#378ADD';x.beginPath();x.arc(W/2,0,80,0,Math.PI);x.stroke();
+x.fillStyle='#16143a';x.fillRect(W/2-GW/2,0,GW,6);x.fillRect(W/2-GW/2,H-6,GW,6);
+x.fillStyle='rgba(4,44,83,.18)';x.beginPath();x.arc(puck.x+3,puck.y+4,PR,0,7);x.fill();
+x.fillStyle='#16143a';x.beginPath();x.arc(puck.x,puck.y,PR,0,7);x.fill();
+x.fillStyle='#444';x.beginPath();x.arc(puck.x-3,puck.y-3,4,0,7);x.fill();
+[[ai,'#185FA5','#85B7EB'],[me,'#A32D2D','#F09595']].forEach(function(m){
+x.fillStyle='rgba(4,44,83,.2)';x.beginPath();x.arc(m[0].x+3,m[0].y+5,MR,0,7);x.fill();
+x.fillStyle=m[1];x.beginPath();x.arc(m[0].x,m[0].y,MR,0,7);x.fill();
+x.fillStyle=m[2];x.beginPath();x.arc(m[0].x,m[0].y,MR*.62,0,7);x.fill();
+x.fillStyle=m[1];x.beginPath();x.arc(m[0].x,m[0].y,MR*.32,0,7);x.fill()});
+x.textAlign='center';x.textBaseline='middle';
+if(state==='ready'){x.fillStyle='rgba(4,44,83,.58)';x.fillRect(0,205,W,110);x.fillStyle='#fff';x.font='bold 28px sans-serif';x.fillText('Air Hockey',W/2,240);x.font='16px sans-serif';x.fillText((mode==='cpu'?'Vs computer':'Vs friend')+'. Tap to start',W/2,272);x.fillText('First to '+WIN+' wins',W/2,294)}
+if(msg&&state!=='ready'){x.fillStyle='rgba(4,44,83,.68)';x.fillRect(0,215,W,90);x.fillStyle='#fff';x.font='bold 30px sans-serif';x.fillText(msg,W/2,250);if(state==='over'){x.font='18px sans-serif';x.fillText(score.p+' - '+score.a,W/2,284)}}}
+function xy(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+function setT(side,p,e){var off=e.pointerType==='touch'?(side==='top'?40:-40):0;tg[side]={x:p.x,y:p.y+off}}
+cv.addEventListener('pointerdown',function(e){
+e.preventDefault();var p=xy(e);
+var side=(mode==='friend'&&p.y<H/2)?'top':'me';
+ptr[e.pointerId]=side;
+try{cv.setPointerCapture(e.pointerId)}catch(err){}
+setT(side,p,e);start()});
+cv.addEventListener('pointermove',function(e){
+var p=xy(e),side=ptr[e.pointerId];
+if(!side&&e.pointerType==='mouse')side=(mode==='friend'&&p.y<H/2)?'top':'me';
+if(side)setT(side,p,e)});
+function up(e){delete ptr[e.pointerId]}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+m1.onclick=function(){mode='cpu';reset();draw()};
+m2.onclick=function(){mode='friend';reset();draw()};
+document.addEventListener('keydown',function(e){if(e.key.indexOf('Arrow')===0){e.preventDefault();keys[e.key]=true}if(e.key===' '){e.preventDefault();start()}});
+document.addEventListener('keyup',function(e){keys[e.key]=false});
+reset();draw();
+</script>
+</body>
+</html>
