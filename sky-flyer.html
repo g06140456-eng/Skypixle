@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play Sky Flyer Online Free – Flappy Style Game | Skypixle</title>
+<meta name="description" content="Play Sky Flyer online for free. Tap to flap, fly the bird through the pipes and beat your best score. No download needed, works on mobile and PC.">
+<style>
+body{margin:0;padding:14px;background:#12112b;color:#f1f0ff;font-family:Arial,sans-serif;text-align:center}
+a{color:#ffc933}
+h1{margin:6px 0 10px;font-size:34px}
+.top{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
+.box{border:3px solid #f1f0ff;border-radius:10px;background:#1d1b45;padding:4px 16px;min-width:92px}
+.box small{display:block;font-size:12px;opacity:.8}
+.box b{font-size:22px}
+#cv{display:block;width:min(94vw,340px);aspect-ratio:340/460;margin:0 auto;border:3px solid #f1f0ff;border-radius:14px;touch-action:none;user-select:none;cursor:pointer}
+#hint{min-height:24px;margin:10px 0;color:#ffc933;font-weight:700}
+p{max-width:420px;margin:8px auto}
+</style>
+</head>
+<body>
+<h1>Sky Flyer</h1>
+<div class="top"><div class="box"><small>Score</small><b id="sc">0</b></div><div class="box"><small>Best</small><b id="bs">0</b></div></div>
+<canvas id="cv" width="340" height="460"></canvas>
+<div id="hint">Tap the board to start and to flap</div>
+<p>How to play: tap the screen (or press the space bar) to make the bird fly up. If you do nothing it falls down. Fly through the gaps between the green pipes to score points. Do not hit a pipe, the ground or the top of the screen.</p>
+<p><a href="index.html">More free games on Skypixle</a></p>
+<script>
+var cv=document.getElementById('cv'),x=cv.getContext('2d'),sc=document.getElementById('sc'),bs=document.getElementById('bs'),hint=document.getElementById('hint');
+var W=340,H=460,GR=48,G=1400,FL=-430,SP=135,GAP=135,R=13;
+var by,vy,pipes,score,best=0,state='ready',last=0,spawn=0,t=0,endT=0;
+try{best=+localStorage.getItem('sk_flyer_best')||0}catch(e){}
+bs.textContent=best;
+function reset(){by=200;vy=0;pipes=[];score=0;spawn=0;t=0;sc.textContent=0;state='ready';hint.textContent='Tap the board to start and to flap'}
+function flap(){
+if(state==='ready'){state='play';hint.textContent='';last=performance.now();requestAnimationFrame(loop)}
+if(state==='play'){vy=FL}
+else if(state==='over'&&performance.now()-endT>500){reset();draw()}}
+function addPipe(){pipes.push({x:W+10,top:60+Math.random()*(H-GR-GAP-120),pass:false})}
+function die(){state='over';endT=performance.now();if(score>best){best=score;bs.textContent=best;try{localStorage.setItem('sk_flyer_best',best)}catch(e){}}hint.textContent='Game over. Tap to play again.'}
+function loop(now){
+if(state!=='play'){draw();return}
+var dt=Math.min(.033,(now-last)/1000);last=now;t+=dt;
+vy+=G*dt;by+=vy*dt;
+spawn-=dt;if(spawn<=0){addPipe();spawn=1.5}
+pipes.forEach(function(p){p.x-=SP*dt;
+if(!p.pass&&p.x+30<70){p.pass=true;score++;sc.textContent=score}
+var inX=70+R>p.x&&70-R<p.x+54;
+if(inX&&(by-R<p.top||by+R>p.top+GAP))die()});
+pipes=pipes.filter(function(p){return p.x>-70});
+if(by+R>H-GR||by-R<0)die();
+draw();requestAnimationFrame(loop)}
+function draw(){
+x.fillStyle='#B5D4F4';x.fillRect(0,0,W,H);
+x.fillStyle='#E6F1FB';
+[[40,70,30],[220,110,36],[120,200,26]].forEach(function(c){var ox=((c[0]-t*14)%(W+80)+W+80)%(W+80)-40;x.beginPath();x.arc(ox,c[1],c[2],0,7);x.arc(ox+c[2],c[1]+6,c[2]*.8,0,7);x.arc(ox-c[2],c[1]+8,c[2]*.7,0,7);x.fill()});
+pipes.forEach(function(p){
+x.fillStyle='#639922';x.strokeStyle='#27500A';x.lineWidth=3;
+x.fillRect(p.x,-5,54,p.top+5);x.strokeRect(p.x,-5,54,p.top+5);
+x.fillRect(p.x,p.top+GAP,54,H);x.strokeRect(p.x,p.top+GAP,54,H);
+x.fillRect(p.x-4,p.top-18,62,18);x.strokeRect(p.x-4,p.top-18,62,18);
+x.fillRect(p.x-4,p.top+GAP,62,18);x.strokeRect(p.x-4,p.top+GAP,62,18)});
+x.fillStyle='#97C459';x.fillRect(0,H-GR,W,GR);x.fillStyle='#3B6D11';x.fillRect(0,H-GR,W,4);
+var tilt=Math.max(-.5,Math.min(1,vy/600));
+x.save();x.translate(70,by);x.rotate(tilt);
+x.fillStyle='#FFC933';x.strokeStyle='#854F0B';x.lineWidth=3;
+x.beginPath();x.arc(0,0,R,0,7);x.fill();x.stroke();
+x.fillStyle='#fff';x.beginPath();x.arc(5,-4,4.5,0,7);x.fill();
+x.fillStyle='#16143a';x.beginPath();x.arc(6.5,-4,2,0,7);x.fill();
+x.fillStyle='#E24B4A';x.beginPath();x.moveTo(10,2);x.lineTo(21,5);x.lineTo(10,9);x.fill();
+x.fillStyle='#EF9F27';x.beginPath();x.ellipse(-4,4,7,4.5,-.4+Math.sin(t*20)*.3,0,7);x.fill();
+x.restore();
+x.textAlign='center';x.fillStyle='#042C53';
+if(state==='ready'){x.font='bold 26px sans-serif';x.fillText('Sky Flyer',W/2,150);x.font='16px sans-serif';x.fillText('Tap to start',W/2,180)}
+if(state==='over'){x.fillStyle='rgba(4,44,83,.55)';x.fillRect(0,150,W,110);x.fillStyle='#fff';x.font='bold 28px sans-serif';x.fillText('Game over',W/2,195);x.font='18px sans-serif';x.fillText('Score '+score+'   Best '+best,W/2,230)}
+else if(state==='play'){x.fillStyle='#042C53';x.font='bold 36px sans-serif';x.fillText(score,W/2,70)}}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();flap()});
+document.addEventListener('keydown',function(e){if(e.key===' '||e.key==='ArrowUp'){e.preventDefault();flap()}});
+reset();draw();
+</script>
+</body>
+</html>
