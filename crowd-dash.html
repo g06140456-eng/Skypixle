@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play Crowd Runner Game Online Free – Crowd Dash | Skypixle</title>
+<meta name="description" content="Play Crowd Dash online for free. Drag to pick the best math gate, grow your crowd and defeat the red enemy crowds. No download needed, works on mobile and PC.">
+<style>
+body{margin:0;padding:14px;background:#12112b;color:#f1f0ff;font-family:Arial,sans-serif;text-align:center}
+body{--ch:330px}
+body.fr{padding-top:46px;--ch:190px}
+body.fr h1,body.fr p{display:none}
+a{color:#ffc933}
+h1{margin:6px 0 10px;font-size:34px}
+.top{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
+.box{border:3px solid #f1f0ff;border-radius:10px;background:#1d1b45;padding:4px 14px;min-width:80px}
+.box small{display:block;font-size:12px;opacity:.8}
+.box b{font-size:22px}
+#cv{display:block;width:min(94vw,calc((100vh - var(--ch)) * .6538));width:min(94vw,calc((100dvh - var(--ch)) * .6538));min-width:220px;max-width:340px;aspect-ratio:340/520;margin:0 auto;border:3px solid #f1f0ff;border-radius:14px;touch-action:none;user-select:none;cursor:pointer}
+#hint{min-height:24px;margin:10px 0;color:#ffc933;font-weight:700}
+p{max-width:420px;margin:8px auto}
+</style>
+</head>
+<body>
+<h1>Crowd Dash</h1>
+<div class="top"><div class="box"><small>Crowd</small><b id="cn">5</b></div><div class="box"><small>Gate</small><b id="gt">0/20</b></div><div class="box"><small>Defeated</small><b id="kl">0</b></div><div class="box"><small>Best</small><b id="bs">0</b></div></div>
+<canvas id="cv" width="340" height="520"></canvas>
+<div id="hint">Tap the board to start. Drag left and right to move.</div>
+<p>How to play: drag your finger left or right (or use the keyboard arrows) to move your crowd. Run through the blue and red gates. Plus and times gates make your crowd bigger, minus and divide gates make it smaller. Red enemy crowds will chase you. When you touch them your crowd fights and wins, but loses as many people as the enemy had. Beat the big red boss at the end with at least one person left.</p>
+<p><a href="index.html">More free games on Skypixle</a></p>
+<script>
+if(window.top!==window.self)document.body.classList.add('fr');
+var cv=document.getElementById('cv'),x=cv.getContext('2d'),cn=document.getElementById('cn'),gt=document.getElementById('gt'),kl=document.getElementById('kl'),bs=document.getElementById('bs'),hint=document.getElementById('hint');
+var W=340,H=520,PY=385,TOTAL=20,GH=44,SPEED=170;
+var px,tx,count,gates,enemies,passed,kills,state='ready',last=0,msg='',msgT=0,msgC='#042C53',best=0,keys={},t=0;
+try{best=+localStorage.getItem('sk_crowd_best')||0}catch(e){}
+bs.textContent=best;
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function good(l){return Math.random()<.7?{op:'+',v:rnd(2,4+Math.floor(l/3)*2),good:true}:{op:'\u00d7',v:2+(Math.random()<.25?1:0),good:true}}
+function bad(l){return Math.random()<.65?{op:'-',v:rnd(2,4+Math.floor(l/2)),good:false}:{op:'\u00f7',v:2,good:false}}
+function dots(){var d=[];for(var i=0;i<7;i++)d.push({x:Math.random(),y:Math.random(),r:1.5+Math.random()*2.5});return d}
+function build(){
+gates=[];enemies=[];
+for(var i=0;i<TOTAL;i++){
+var a=good(i),b=Math.random()<.3?good(i):bad(i);
+if(b.good&&a.op===b.op&&a.v===b.v)b.v=a.v+1;
+var gl=Math.random()<.5;
+gates.push({y:-120-i*210,l:gl?a:b,r:gl?b:a,done:false,dl:dots(),dr:dots()})}
+[4,9,14].forEach(function(k,j){enemies.push({y:gates[k].y-105,x:rnd(90,250),n:0,base:5+j*3,frac:.3+j*.05,boss:false,dead:false})});
+enemies.push({y:gates[TOTAL-1].y-160,x:W/2,n:0,base:25,frac:.7,boss:true,dead:false})}
+function apply(g){
+var o=g.op;
+if(o==='+')count+=g.v;else if(o==='\u00d7')count*=g.v;else if(o==='-')count-=g.v;else count=Math.floor(count/g.v);
+count=Math.min(count,9999);
+msg=g.op+g.v;msgC=g.good?'#0C447C':'#A32D2D';msgT=.8}
+function reset(){px=W/2;tx=W/2;count=5;passed=0;kills=0;t=0;build();cn.textContent=count;gt.textContent='0/'+TOTAL;kl.textContent=0;state='ready';msg='';hint.textContent='Tap the board to start. Drag left and right to move.'}
+function start(){
+if(state==='ready'){state='play';last=performance.now();hint.textContent='';requestAnimationFrame(loop)}
+else if(state==='over'||state==='win'){reset();draw()}}
+function finish(win){
+state=win?'win':'over';
+if(win&&count>best){best=count;bs.textContent=best;try{localStorage.setItem('sk_crowd_best',best)}catch(e){}}
+hint.textContent=win?'You beat the boss! Tap to play again.':'Your crowd is gone. Tap to try again.'}
+function fight(e){
+var n=e.n;e.dead=true;count-=n;kills+=n;kl.textContent=kills;
+msg='-'+n;msgC='#A32D2D';msgT=1;
+if(count<=0){count=0;cn.textContent=0;finish(false);return}
+cn.textContent=count;
+if(e.boss)finish(true)}
+function loop(now){
+if(state!=='play'){draw();return}
+var dt=Math.min(.033,(now-last)/1000);last=now;t+=dt;
+if(keys.ArrowLeft)tx-=300*dt;if(keys.ArrowRight)tx+=300*dt;
+tx=Math.max(24,Math.min(W-24,tx));
+px+=(tx-px)*Math.min(1,dt*12);
+gates.forEach(function(g){
+g.y+=SPEED*dt;
+if(!g.done&&g.y+GH>=PY-14){
+g.done=true;passed++;gt.textContent=passed+'/'+TOTAL;
+apply(px<W/2?g.l:g.r);cn.textContent=count;
+if(count<=0){count=0;cn.textContent=0;finish(false)}}});
+if(state==='play')enemies.forEach(function(e){
+if(e.dead)return;
+e.y+=SPEED*dt;
+if(!e.n&&e.y>-40)e.n=Math.max(e.base,Math.round(count*e.frac));
+if(!e.boss&&e.n){var d=px-e.x;e.x+=Math.sign(d)*Math.min(Math.abs(d),60*dt)}
+if(e.n&&state==='play'&&e.y>=PY-48&&(e.boss||Math.abs(e.x-px)<50))fight(e);
+else if(e.y>H+60)e.dead=true});
+if(msgT>0)msgT-=dt;
+draw();requestAnimationFrame(loop)}
+function rr(a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
+function person(cx,cy,c1,c2){
+x.fillStyle='rgba(4,44,83,.22)';x.beginPath();x.ellipse(cx,cy+9,6.5,2.8,0,0,7);x.fill();
+x.fillStyle=c1;rr(cx-4.6,cy-3,9.2,12,4.6);x.fill();
+x.beginPath();x.arc(cx-5.8,cy+1,2.3,0,7);x.arc(cx+5.8,cy+1,2.3,0,7);x.fill();
+x.fillStyle=c2;x.beginPath();x.arc(cx,cy-6.5,5.3,0,7);x.fill();
+x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.arc(cx-1.7,cy-8,1.7,0,7);x.fill()}
+function group(cx,cy,n,c1,c2,max){
+var m=Math.min(n,max),list=[];
+for(var k=0;k<m;k++){var a=k*2.4,r=7.5*Math.sqrt(k);list.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r*.75})}
+list.sort(function(a,b){return a.y-b.y});
+list.forEach(function(p){person(p.x,p.y,c1,c2)});
+return cy-Math.sqrt(m)*6.5-30}
+function bubble(cx,by,txt,col){
+x.fillStyle=col;rr(cx-24,by,48,22,9);x.fill();
+x.beginPath();x.moveTo(cx-5,by+21);x.lineTo(cx,by+28);x.lineTo(cx+5,by+21);x.fill();
+x.fillStyle='#fff';x.font='bold 15px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,cx,by+11.5)}
+function ice(){
+var off=(t*SPEED*.5)%120;
+for(var i=-1;i<6;i++){var y=i*120+off;
+x.fillStyle=i%2?'#378ADD':'#5AAAF2';
+x.beginPath();x.moveTo(0,y);x.lineTo(26+(i%3)*6,y+20);x.lineTo(22,y+110);x.lineTo(0,y+120);x.fill();
+x.fillStyle='#85B7EB';x.beginPath();x.moveTo(0,y);x.lineTo(14,y+8);x.lineTo(8,y+50);x.lineTo(0,y+40);x.fill();
+x.fillStyle=i%2?'#5AAAF2':'#378ADD';
+x.beginPath();x.moveTo(W,y+30);x.lineTo(W-26-((i+1)%3)*6,y+50);x.lineTo(W-22,y+120);x.lineTo(W,y+140);x.fill();
+x.fillStyle='#85B7EB';x.beginPath();x.moveTo(W,y+30);x.lineTo(W-14,y+38);x.lineTo(W-8,y+80);x.lineTo(W,y+70);x.fill()}}
+function draw(){
+x.fillStyle='#B5D4F4';x.fillRect(0,0,W,H);
+ice();
+x.fillStyle='#F4F8FD';x.fillRect(34,0,W-68,H);
+x.fillStyle='#E1EDFA';
+for(var i=0;i<9;i++){var yy=((i*70+t*SPEED)%(H+70))-35;x.fillRect(34,yy,W-68,4)}
+x.fillStyle='#fff';x.fillRect(0,0,W,34);
+x.fillStyle='#B5D4F4';rr(10,10,W-20,14,7);x.fill();
+x.fillStyle='#378ADD';rr(10,10,Math.max(14,(W-20)*passed/TOTAL),14,7);x.fill();
+gates.forEach(function(g){
+if(g.y<-GH||g.y>H)return;
+[[0,g.l,g.dl],[W/2,g.r,g.dr]].forEach(function(s){
+var o=s[1];
+x.fillStyle=o.good?'#378ADD':'#E24B4A';
+x.fillRect(s[0]+2,g.y,W/2-4,GH);
+x.fillStyle=o.good?'#85B7EB':'#F09595';x.fillRect(s[0]+2,g.y,W/2-4,6);
+x.fillStyle='rgba(255,255,255,.55)';
+s[2].forEach(function(d){x.beginPath();x.arc(s[0]+6+d.x*(W/2-12),g.y+8+d.y*(GH-14),d.r,0,7);x.fill()});
+x.fillStyle='#fff';x.font='bold 30px sans-serif';x.textAlign='center';x.textBaseline='middle';
+x.fillText(o.op+o.v,s[0]+W/4,g.y+GH/2+1)});
+x.fillStyle='#444C5C';x.fillRect(W/2-2,g.y-4,4,GH+8)});
+enemies.forEach(function(e){
+if(e.dead||!e.n||e.y<-60)return;
+var by=group(e.x,e.y,e.n,'#E24B4A','#F09595',e.boss?60:30);
+bubble(e.x,by,e.n,'#A32D2D')});
+var m=Math.min(count,45);
+if(count>0){
+var by2=group(px,PY,count,'#378ADD','#85B7EB',45);
+bubble(px,by2,count,'#185FA5');
+if(msgT>0){x.globalAlpha=Math.min(1,msgT*2);x.fillStyle=msgC;x.font='bold 40px sans-serif';x.textAlign='center';x.fillText(msg,px,by2-24);x.globalAlpha=1}}
+x.textAlign='center';x.textBaseline='middle';
+if(state==='ready'){x.fillStyle='rgba(4,44,83,.55)';x.fillRect(0,150,W,90);x.fillStyle='#fff';x.font='bold 26px sans-serif';x.fillText('Crowd Dash',W/2,185);x.font='16px sans-serif';x.fillText('Tap to start',W/2,218)}
+if(state==='over'||state==='win'){x.fillStyle='rgba(4,44,83,.68)';x.fillRect(0,150,W,110);x.fillStyle='#fff';x.font='bold 28px sans-serif';x.fillText(state==='win'?'You win!':'Game over',W/2,188);x.font='17px sans-serif';x.fillText('Crowd '+count+'   Defeated '+kills,W/2,224)}}
+function pos(e){var r=cv.getBoundingClientRect();tx=(e.clientX-r.left)*W/r.width}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();pos(e);start()});
+cv.addEventListener('pointermove',function(e){pos(e)});
+document.addEventListener('keydown',function(e){if(e.key.indexOf('Arrow')===0){e.preventDefault();keys[e.key]=true}if(e.key===' '){e.preventDefault();start()}});
+document.addEventListener('keyup',function(e){keys[e.key]=false});
+reset();draw();
+</script>
+</body>
+</html>
